@@ -1,158 +1,109 @@
-import 'package:birdle/pages/PSignup.dart';
 import 'package:flutter/material.dart';
+import 'package:birdle/pages/PSignup.dart';
+import 'package:birdle/api/request.dart';
 
+class PLogin extends StatefulWidget {
+  const PLogin({super.key});
 
-class PLogin extends StatelessWidget{
+  @override
+  State<PLogin> createState() => _PLoginState();
+}
 
-    String _email="";
-    String get email=>_email;
-    set email (String value){
-      _email=value;
+class _PLoginState extends State<PLogin> {
+  // Contrôleurs pour récupérer le texte
+  final _usernameController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void handleLogin() async {
+    final user = _usernameController.text;
+    final pass = _passwordController.text;
+
+    if (user.isEmpty || pass.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter username and password")),
+      );
+      return;
     }
 
-    String _password="";
-    String get password=> _password;
-    set password(String value){
-      _password=value;
-    }
-     PLogin({super.key});
+    // Appel de la fonction API
+    await loginUser(user, pass);
+  }
 
-
-
-
-    @override
-    Widget build(BuildContext context) {
-      return Scaffold(
-        body: Center(
-          child: Padding(
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24.0),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-
-                /// Image
-                Container(
-                  height: 200,
-                  width: 200,
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage(""),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                /// Title
+                const Icon(Icons.lock_person, size: 100, color: Colors.blue),
+                const SizedBox(height: 40),
                 const Text(
-                  "Login",
-                  style: TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  "Welcome Back",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
-
                 const SizedBox(height: 30),
 
-                /// Email
+                // Champ Username
                 TextFormField(
-                  keyboardType: TextInputType.emailAddress,
+                  controller: _usernameController,
                   decoration: InputDecoration(
-                    hintText: "Email",
-                    prefixIcon: const Icon(Icons.email),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    labelText: "Username",
+                    prefixIcon: const Icon(Icons.person),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  onChanged: (value) {
-                    email = value;
-                  },
+                ),
+                const SizedBox(height: 20),
+
+                // Champ Password
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: "Password",
+                    prefixIcon: const Icon(Icons.lock),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+                const SizedBox(height: 30),
+
+                // Bouton Login
+                SizedBox(
+                  width: double.infinity,
+                  height: 55,
+                  child: ElevatedButton(
+                    onPressed: handleLogin,
+                    child: const Text("Login", style: TextStyle(fontSize: 16)),
+                  ),
                 ),
 
                 const SizedBox(height: 20),
 
-                /// Password
-                TextFormField(
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    hintText: "Password", // ✅ FIXED
-                    prefixIcon: const Icon(Icons.lock),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onChanged: (value) {
-                    _password = value;
+                // Lien vers l'inscription
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const Psignup()),
+                    );
                   },
+                  child: const Text("Don't have an account? Sign Up"),
                 ),
-
-                const SizedBox(height: 30),
-
-                /// Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: login,
-                    child: const Text("Login"),
-                  ),
-                ),
-                const SizedBox(height: 30),
-
-                SizedBox(width: double.infinity,
-                height: 50,
-                child:ElevatedButton(onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (context) => const Psignup(),
-                    ),
-                  );
-                }
-                    , child: const Text("Sign up")))
               ],
             ),
           ),
         ),
-      );
-    }
-/*
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: null,
-      body: Center(
-        child:
-        Column(mainAxisSize: MainAxisSize.min,children: [Container(height:200,width:200,decoration: BoxDecoration(image:DecorationImage(image: AssetImage("assets/test.png"),fit: BoxFit.cover,),),),],),
-        Padding(padding: const EdgeInsets.all(24.0),
-        child: Column(mainAxisSize:MainAxisSize.min,
-        children: [const Text("Login",style: TextStyle(fontSize: 25,fontWeight: FontWeight.bold),),
-          const SizedBox(height: 30,),
-          // Email
-          TextFormField(keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(
-              hintText: "Email",
-              prefixIcon: const Icon(Icons.email),
-              border:OutlineInputBorder(borderRadius: BorderRadius.circular(12),)
-            ),
-            onChanged: (value){email=value;},
-          ),
-          // Password
-          const SizedBox(height: 20,),
-          TextFormField(obscureText: true,
-          decoration: InputDecoration(hintText: password,prefixIcon:const Icon(Icons.lock),border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),),onChanged: (value){_password=value;},),
-
-          //Button login
-          const SizedBox(height:30),
-          SizedBox(width: double.infinity,height: 50,child:ElevatedButton(onPressed: login, child: const Text("login")),)
-        ],),)
-
-      ,),);
+      ),
+    );
   }
-
- */
- void login(){
-    print("the email is $_email password is $_password");
- }
 }
